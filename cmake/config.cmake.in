@@ -64,8 +64,15 @@ macro(configure_fb_utils_boost_log)
     endif()
 endmacro()
 
+macro(configure_fb_utils_simd)
+    if(NOT fb_utils_simd_FOUND)
+        include(${CMAKE_CURRENT_LIST_DIR}/fb_utils-simd-targets.cmake)
+        set(fb_utils_simd_FOUND TRUE)
+    endif()
+endmacro()
+
 if(NOT fb_utils_FIND_COMPONENTS)
-   set(fb_utils_FIND_COMPONENTS utils nic_addresses flags ini_parser program_options program_options_log log boost_log)
+   set(fb_utils_FIND_COMPONENTS utils nic_addresses flags simd ini_parser program_options program_options_log log boost_log)
 endif()
 
 foreach(comp IN LISTS fb_utils_FIND_COMPONENTS)
