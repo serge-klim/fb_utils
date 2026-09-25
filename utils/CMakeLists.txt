@@ -9,9 +9,10 @@ add_library (fb_utils
              $<$<BOOL:${WIN32}>:win/memory.cpp>
              $<$<NOT:$<BOOL:${WIN32}>>:linux/memory.cpp>
              $<$<BOOL:${WIN32}>:win/huge_pages.cpp>
-             $<$<NOT:$<BOOL:${WIN32}>>:linux/huge_pages.cpp>
-             cpu_info.cpp
+             $<$<NOT:$<BOOL:${WIN32}>>:linux/huge_pages.cpp>             
              cpu_clock.cpp
+             $<$<STREQUAL:${CMAKE_SYSTEM_PROCESSOR},x86_64>:x64/cpu_info.cpp>
+             $<$<STREQUAL:${CMAKE_SYSTEM_PROCESSOR},aarch64>:arm/cpu_info.cpp>
              $<$<BOOL:${WIN32}>:win/cpu_clock.cpp>
              $<$<NOT:$<BOOL:${WIN32}>>:linux/cpu_clock.cpp>
 )
