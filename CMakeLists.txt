@@ -11,6 +11,7 @@ add_subdirectory(utils)
 add_subdirectory(utils/flags)
 add_subdirectory(utils/ini_parser)
 add_subdirectory(utils/program_options)
+add_subdirectory(utils/log)
 
 if(BUILD_TESTS)
   include(CTest)

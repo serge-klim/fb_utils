@@ -5,6 +5,7 @@ add_executable (fb_utils_test
         test_flags.cpp
 		test_net_parsers.cpp
 		test_ini_parser.cpp
+		test_log.cpp
 		histogram_test.cpp
 )
 
@@ -13,6 +14,8 @@ target_link_libraries(fb_utils_test
 		fb::utils::flags
 		fb::utils::program_options
 		fb::utils::ini_parser
+		fb::utils::log
+		fb::utils::boost_log
 	    Boost::disable_autolinking
         Boost::boost
 		Boost::unit_test_framework
