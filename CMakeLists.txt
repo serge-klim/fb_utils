@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.24)
+cmake_minimum_required(VERSION 3.31)
 
 project(fb_utils VERSION 0.0.1 LANGUAGES CXX)
 
@@ -17,4 +17,27 @@ if(BUILD_TESTS)
   enable_testing()
   add_subdirectory(test)
 endif ()
+
+include(GNUInstallDirs)
+include(CMakePackageConfigHelpers)
+
+write_basic_package_version_file(
+		${CMAKE_CURRENT_BINARY_DIR}/${PROJECT_NAME}-config-version.cmake
+		VERSION ${PROJECT_VERSION}
+		COMPATIBILITY AnyNewerVersion
+)
+
+configure_package_config_file(${PROJECT_SOURCE_DIR}/cmake/config.cmake.in
+							${CMAKE_CURRENT_BINARY_DIR}/${PROJECT_NAME}-config.cmake
+							INSTALL_DESTINATION ${CMAKE_INSTALL_DATADIR}/cmake/${PROJECT_NAME}
+							#NO_SET_AND_CHECK_MACRO
+)
+
+install(FILES 
+			${CMAKE_CURRENT_BINARY_DIR}/${PROJECT_NAME}-config.cmake
+#			${CMAKE_CURRENT_BINARY_DIR}/${PROJECT_NAME}-config-version.cmake
+		DESTINATION
+            ${CMAKE_INSTALL_DATADIR}/cmake/${PROJECT_NAME}
+		    #${CMAKE_INSTALL_LIBDIR}/cmake/${PROJECT_NAME}
+)
 

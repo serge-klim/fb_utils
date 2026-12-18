@@ -9,11 +9,10 @@ add_executable (fb_utils_test
 )
 
 target_link_libraries(fb_utils_test
-		fb::fb_utils
-		fb::fb_utils::flags
-		fb::fb_utils::program_options
-		fb::fb_utils::ini_parser
-		fb::fb_utils::program_options
+		fb::utils::utils
+		fb::utils::flags
+		fb::utils::program_options
+		fb::utils::ini_parser
 	    Boost::disable_autolinking
         Boost::boost
 		Boost::unit_test_framework
@@ -23,4 +22,10 @@ target_compile_options(fb_utils_test PRIVATE
      $<$<CXX_COMPILER_ID:MSVC>:/bigobj>
 )
 
-add_test(NAME test COMMAND fb_utils_test)
+if (MSVC)
+    target_compile_options(fb_utils_test PRIVATE /arch:AVX512)
+else()
+    target_compile_options(fb_utils_test PRIVATE -mamx-avx512)
+endif()
+
+add_test(NAME test COMMAND fb_utils_test WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})

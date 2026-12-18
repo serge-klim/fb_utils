@@ -1,22 +1,37 @@
-﻿set(Boost_USE_STATIC_LIBS ON)
-find_package( Boost REQUIRED )
+﻿find_package( Boost REQUIRED )
 
-add_library (fb_utils_flags INTERFACE)
+add_library (fbu_flags INTERFACE)
 
-target_sources(fb_utils_flags PUBLIC FILE_SET HEADERS
-                FILES
+target_sources(fbu_flags PUBLIC FILE_SET HEADERS
+                BASE_DIRS ${PROJECT_SOURCE_DIR}
+                 FILES
                  parser/flags.hpp
                  flags.hpp
               )
 
-target_include_directories(fb_utils_flags INTERFACE
-                $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/../..>
-                $<INSTALL_INTERFACE:include>
-              )              
+add_library(fb::utils::flags ALIAS fbu_flags)
 
-add_library(fb::fb_utils::flags ALIAS fb_utils_flags)
-
-target_link_libraries(fb_utils_flags 
+target_link_libraries(fbu_flags 
                         INTERFACE 
                         Boost::boost
                         )
+                        
+set_target_properties(fbu_flags PROPERTIES EXPORT_NAME flags)
+
+include(GNUInstallDirs)
+
+install(TARGETS fbu_flags
+        EXPORT fb_utils_flags-targets
+        COMPONENT flags
+        LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
+        ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR}
+        RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
+        FILE_SET HEADERS DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}
+)
+
+install(EXPORT fb_utils_flags-targets
+		FILE fb_utils-flags-targets.cmake
+		NAMESPACE fb::utils::
+        DESTINATION ${CMAKE_INSTALL_DATADIR}/cmake/${PROJECT_NAME}
+        COMPONENT flags
+)
