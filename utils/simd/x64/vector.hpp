@@ -8,6 +8,7 @@
 #include <limits>
 #include <cstddef>
 #include <cstdint>
+#include <bit>
 
 namespace utils { inline namespace v1 { namespace simd {
           
@@ -28,10 +29,12 @@ constexpr std::size_t vector_size(std::size_t size = 1) noexcept {
 #ifdef __AVX512BW__
    if (bits <= 512)
       return 512;
-   if (bits <= 1024)
-      return 1024;
 #endif // __AVX512BW__
-   return bits & (std::size_t{1}<< (bit_size<std::size_t>(size)-1));
+   if (bits == 0)
+      return 0;
+   // round up to the next power of two, wider widths have no vector<> specialization,
+   // they fail to compile (incomplete type detail::vector<N>) instead of silently returning 0
+   return std::size_t{1} << (bit_size<std::size_t>() - std::countl_zero(bits - 1));
 }
 
 template <typename T>
@@ -56,7 +59,7 @@ template <typename T>
 std::uint8_t find_first(__m128i& data, T value) noexcept {
    auto comparand = _mm_set1_epi8(static_cast<char>(value));
    auto const res = static_cast<unsigned int>(_mm_movemask_epi8(_mm_cmpeq_epi8(data, comparand)));
-   return res != 0 ? static_cast<std::uint8_t>(_tzcnt_u32(res) * sizeof(std::byte) / sizeof(T)) : (std::numeric_limits<std::uint8_t>::max)();
+   return res != 0 ? static_cast<std::uint8_t>(std::countr_zero(res) * sizeof(std::byte) / sizeof(T)) : (std::numeric_limits<std::uint8_t>::max)();
 }
 
 template <typename T>
@@ -64,7 +67,7 @@ template <typename T>
 std::uint8_t find_first(__m128i& data, T value) noexcept {
    auto comparand = _mm_set1_epi16(static_cast<short>(value));
    auto const res = static_cast<unsigned int>(_mm_movemask_epi8(_mm_cmpeq_epi16(data, comparand)));
-   return res != 0 ? static_cast<std::uint8_t>(_tzcnt_u32(res) * sizeof(std::byte) / sizeof(T)) : (std::numeric_limits<std::uint8_t>::max)();
+   return res != 0 ? static_cast<std::uint8_t>(std::countr_zero(res) * sizeof(std::byte) / sizeof(T)) : (std::numeric_limits<std::uint8_t>::max)();
 }
 
 template <typename T>
@@ -72,7 +75,7 @@ template <typename T>
 std::uint8_t find_first(__m128i& data, T value) noexcept {
    auto comparand = _mm_set1_epi32(static_cast<int>(value));
    auto const res = static_cast<unsigned int>(_mm_movemask_epi8(_mm_cmpeq_epi32(data, comparand)));
-   return res != 0 ? static_cast<std::uint8_t>(_tzcnt_u32(res) * sizeof(std::byte) / sizeof(T)) : (std::numeric_limits<std::uint8_t>::max)();
+   return res != 0 ? static_cast<std::uint8_t>(std::countr_zero(res) * sizeof(std::byte) / sizeof(T)) : (std::numeric_limits<std::uint8_t>::max)();
 }
 
 template <typename T>
@@ -80,7 +83,7 @@ template <typename T>
 std::uint8_t find_first(__m128i& data, T value) noexcept {
    auto comparand = _mm_set1_epi64x(static_cast<long long>(value));
    auto const res = static_cast<unsigned int>(_mm_movemask_epi8(_mm_cmpeq_epi64(data, comparand)));
-   return res != 0 ? static_cast<std::uint8_t>(_tzcnt_u32(res) * sizeof(std::byte) / sizeof(T)) : (std::numeric_limits<std::uint8_t>::max)();
+   return res != 0 ? static_cast<std::uint8_t>(std::countr_zero(res) * sizeof(std::byte) / sizeof(T)) : (std::numeric_limits<std::uint8_t>::max)();
 }
 
 template <>
@@ -105,7 +108,7 @@ template <typename T>
 std::uint8_t find_first(__m256i& data, T value) noexcept {
    auto comparand = _mm256_set1_epi8(static_cast<char>(value));
    auto const res = static_cast<unsigned int>(_mm256_movemask_epi8(_mm256_cmpeq_epi8(data, comparand)));
-   return res != 0 ? static_cast<std::uint8_t>(_tzcnt_u32(res) * sizeof(std::byte) / sizeof(T)) : (std::numeric_limits<std::uint8_t>::max)();
+   return res != 0 ? static_cast<std::uint8_t>(std::countr_zero(res) * sizeof(std::byte) / sizeof(T)) : (std::numeric_limits<std::uint8_t>::max)();
 }
 
 template <typename T>
@@ -113,7 +116,7 @@ requires(std::is_integral_v<T> && sizeof(T) == sizeof(std::uint16_t))
 std::uint8_t find_first(__m256i& data, T value) noexcept {
    auto comparand = _mm256_set1_epi16(static_cast<short>(value));
    auto const res = static_cast<unsigned int>(_mm256_movemask_epi8(_mm256_cmpeq_epi16(data, comparand)));
-   return res != 0 ? static_cast<std::uint8_t>(_tzcnt_u32(res) * sizeof(std::byte) / sizeof(T)) : (std::numeric_limits<std::uint8_t>::max)();
+   return res != 0 ? static_cast<std::uint8_t>(std::countr_zero(res) * sizeof(std::byte) / sizeof(T)) : (std::numeric_limits<std::uint8_t>::max)();
 }
 
 template <typename T>
@@ -121,7 +124,7 @@ template <typename T>
 std::uint8_t find_first(__m256i& data, T value) noexcept {
    auto comparand = _mm256_set1_epi32(static_cast<int>(value));
    auto const res = static_cast<unsigned int>(_mm256_movemask_epi8(_mm256_cmpeq_epi32(data, comparand)));
-   return res != 0 ? static_cast<std::uint8_t>(_tzcnt_u32(res) * sizeof(std::byte) / sizeof(T)) : (std::numeric_limits<std::uint8_t>::max)();
+   return res != 0 ? static_cast<std::uint8_t>(std::countr_zero(res) * sizeof(std::byte) / sizeof(T)) : (std::numeric_limits<std::uint8_t>::max)();
 }
 
 template <typename T>
@@ -129,7 +132,7 @@ template <typename T>
 std::uint8_t find_first(__m256i& data, T value) noexcept {
    auto comparand = _mm256_set1_epi64x(static_cast<long long>(value));
    auto const res = static_cast<unsigned int>(_mm256_movemask_epi8(_mm256_cmpeq_epi64(data, comparand)));
-   return res != 0 ? static_cast<std::uint8_t>(_tzcnt_u32(res) * sizeof(std::byte) / sizeof(T)) : (std::numeric_limits<std::uint8_t>::max)();
+   return res != 0 ? static_cast<std::uint8_t>(std::countr_zero(res) * sizeof(std::byte) / sizeof(T)) : (std::numeric_limits<std::uint8_t>::max)();
 }
 
 template <>
@@ -154,7 +157,7 @@ template <typename T>
 std::uint8_t find_first(__m512i& data, T value) noexcept {
    auto comparand = _mm512_set1_epi8(static_cast<char>(value));
    auto res = _mm512_cmpeq_epi8_mask(data, comparand);
-   return res != 0 ? static_cast<std::uint8_t>(_tzcnt_u64(res)) : (std::numeric_limits<std::uint8_t>::max)();
+   return res != 0 ? static_cast<std::uint8_t>(std::countr_zero(res)) : (std::numeric_limits<std::uint8_t>::max)();
 }
 
 template <typename T>
@@ -162,23 +165,23 @@ template <typename T>
 std::uint8_t find_first(__m512i& data, T value) noexcept {
    auto comparand = _mm512_set1_epi16(static_cast<short>(value));
    auto res = _mm512_cmpeq_epi16_mask(data, comparand);
-   return res != 0 ? static_cast<std::uint8_t>(_tzcnt_u64(res)) : (std::numeric_limits<std::uint8_t>::max)();
+   return res != 0 ? static_cast<std::uint8_t>(std::countr_zero(res)) : (std::numeric_limits<std::uint8_t>::max)();
 }
 
 template <typename T>
    requires(std::is_integral_v<T> && sizeof(T) == sizeof(std::uint32_t))
 std::uint8_t find_first(__m512i& data, T value) noexcept {
-   auto comparand = _mm512_set1_epi32(static_cast<short>(value));
+   auto comparand = _mm512_set1_epi32(static_cast<std::uint32_t>(value));
    auto res = _mm512_cmpeq_epi32_mask(data, comparand);
-   return res != 0 ? static_cast<std::uint8_t>(_tzcnt_u64(res)) : (std::numeric_limits<std::uint8_t>::max)();
+   return res != 0 ? static_cast<std::uint8_t>(std::countr_zero(res)) : (std::numeric_limits<std::uint8_t>::max)();
 }
 
 template <typename T>
    requires(std::is_integral_v<T> && sizeof(T) == sizeof(std::uint64_t))
 std::uint8_t find_first(__m512i& data, T value) noexcept {
-   auto comparand = _mm512_set1_epi64(static_cast<short>(value));
+   auto comparand = _mm512_set1_epi64(static_cast<std::uint64_t>(value));
    auto res = _mm512_cmpeq_epi64_mask(data, comparand);
-   return res != 0 ? static_cast<std::uint8_t>(_tzcnt_u64(res)) : (std::numeric_limits<std::uint8_t>::max)();
+   return res != 0 ? static_cast<std::uint8_t>(std::countr_zero(res)) : (std::numeric_limits<std::uint8_t>::max)();
 }
 
 template <>

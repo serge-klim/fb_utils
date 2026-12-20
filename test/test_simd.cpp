@@ -1,3 +1,6 @@
+// built as a standalone boost test binary, it must be compiled with AVX512
+// enabled while the rest of the tests stay portable to machines without it
+#define BOOST_TEST_MODULE utils_simd_tests
 #include "test.hpp"
 #include "utils/simd/vector.hpp"
 #include <boost/test/unit_test.hpp>
@@ -23,7 +26,7 @@ using bit_sizes = boost::mp11::mp_list<
 #ifdef __AVX2__
                                        std::integral_constant<std::size_t, 256>,
 #endif // __AVX2__
-#ifdef __AVX512BW_                                       
+#ifdef __AVX512BW__                                       
                                        std::integral_constant<std::size_t, 512>,
 #endif // __AVX512BW__
                                        std::integral_constant<std::size_t, 0>

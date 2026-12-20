@@ -12,6 +12,7 @@
 #include <algorithm>
 #include <type_traits>
 #include <cstdint>
+#include <limits>
 
 namespace utils { inline namespace v1 { namespace simd {
          
@@ -22,6 +23,7 @@ class vector : detail::vector<detail::vector_size<T>(Size)> {
    using base_t = detail::vector<detail::vector_size<T>(Size)>;
  public:
    using size_type = std::uint8_t;
+   inline static constexpr size_type npos = (std::numeric_limits<size_type>::max)();
 
    vector() = default;
 
@@ -36,6 +38,7 @@ class vector : detail::vector<detail::vector_size<T>(Size)> {
    vector(std::array<T, N> const& v) noexcept : vector(std::span<T const, N>{v.data(), N}) {}
 
    template <std::size_t N>
+   requires (N <= Size)
    vector(T(&v)[N]) noexcept : vector(std::span<T const, N>{v,}) {}
 
    template <std::size_t N>
@@ -60,7 +63,10 @@ class vector : detail::vector<detail::vector_size<T>(Size)> {
    }
    constexpr size_type size() const noexcept { return size_; }
    static constexpr size_type capacity() noexcept { return base_t::template capacity<T>(); }
-   auto find_first(T value) const noexcept { return detail::find_first(base_t::data, value); }
+   constexpr size_type find_first(T value) const noexcept {
+      auto const index = detail::find_first(base_t::data, value);
+      return index < size_ ? index : npos;
+   }
  private:
    size_type size_ = 0;
 };
@@ -69,9 +75,12 @@ template <std::integral T>
 class vector <T, 0> {
  public:
    using size_type = std::uint8_t;
+   inline static constexpr size_type npos = (std::numeric_limits<size_type>::max)();
    static constexpr size_type size() noexcept { return 0; }
    static constexpr size_type capacity() noexcept { return 0; }
-   static constexpr auto find_first(T value) noexcept { return size() + 1; }
+   // nothing can ever be found, return the same not found sentinel the SIMD
+   // overloads use, the previous 'size() + 1' looked like a hit at index 1
+   static constexpr size_type find_first(T /*value*/) noexcept { return npos; }
 };
 
 template <class T, std::size_t N>
