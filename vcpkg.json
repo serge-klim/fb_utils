@@ -10,7 +10,6 @@
     "boost-stl-interfaces",
     "boost-spirit",
     "boost-histogram",
-    "boost-process",
-    "boost-format"
+    "boost-process"
   ]
 }
