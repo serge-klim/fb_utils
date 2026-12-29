@@ -1,8 +1,11 @@
 ﻿#pragma once
 
+#include <boost/type_index.hpp>
 #include <format>
 #include <utility>
+#include <string>
 #include <type_traits>
+
 
 
 namespace utils { inline namespace v1 { namespace logging {
@@ -81,8 +84,12 @@ struct traits {
 template <typename T>
 using logger_t = typename traits<T>::type;
 
-// template<typename T>
-// std::string logger_name() { return boost::typeindex::type_id<T>().pretty_name(); }
+ template<typename T>
+[[nodiscard]] inline std::string logger_name() { 
+    auto full_name =  boost::typeindex::type_id<T>().pretty_name(); 
+    auto n = full_name.find_last_of(" :");
+    return n == std::string::npos || ++n == full_name.size()  ? full_name : full_name.substr(n);
+ }
 
 template<typename L, typename A, typename V>
 [[nodiscard]] constexpr std::type_identity<void> add_scoped_attribute(L&&, A&&, V&&) noexcept {

@@ -9,8 +9,7 @@
 #include <utility>
 #include <type_traits>
 
-namespace utils { inline namespace v1 {
-namespace logging {
+namespace utils { inline namespace v1 { namespace logging {
 
 [[nodiscard]] inline constexpr boost::log::trivial::severity_level boost_trivial_severity_level(utils::logging::log_level log_level) {
    switch (log_level) {
@@ -30,7 +29,7 @@ namespace logging {
 template <typename Tag, typename LoggerType>
 struct boost_logger_factory {
    LoggerType operator()() const {
-      return {};
+      return LoggerType{boost::log::keywords::channel = logger_name<Tag>()};
    }
 };
 
@@ -55,8 +54,8 @@ struct boost_logger_impl {
    }
 };
 
-template <typename Tag, typename LoggerType>
-using boost_logger = ::utils::logging::adapter<boost_logger_impl<Tag, LoggerType>>;
+template <typename Tag, typename LoggerType, log_level MaxLogLevel = log_level::trace>
+using boost_logger = ::utils::logging::adapter<boost_logger_impl<Tag, LoggerType>, MaxLogLevel>;
 
 template <typename Tag, typename LoggerType, typename Name, typename Value>
 [[nodiscard]] auto add_scoped_attribute(boost_logger<Tag, LoggerType>& logger,
