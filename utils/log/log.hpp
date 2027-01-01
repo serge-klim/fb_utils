@@ -99,7 +99,7 @@ template<typename L, typename A, typename V>
 } // namespace logging
 
 template <typename T>
-logging::logger_t<T>& logger() {
+[[nodiscard]] logging::logger_t<T>& logger() {
    static auto res = logging::logger_t<T>{/*logger_name<T>()*/};
    return res;
 }

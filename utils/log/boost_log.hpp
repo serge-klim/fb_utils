@@ -47,18 +47,25 @@ struct boost_logger_impl {
    template <utils::logging::log_level LogLevel, typename... Args>
    void log(std::format_string<Args...>&& fmt, Args&&... args) {
       auto& logger = get()/*::boost::log::sources::aux::logger_singleton<boost_logger_impl<Tag, LoggerType>>::get()*/;
-      ::boost::log::record rec_var = logger.open_record((BOOST_PP_SEQ_ENUM((::boost::log::keywords::severity = boost_trivial_severity_level(LogLevel)))));
-      while (!!rec_var)
-         ::boost::log::aux::make_record_pump(logger, rec_var).stream()
-             << std::format(std::forward<std::format_string<Args...>>(fmt), std::forward<Args>(args)...);
+      ::boost::log::record rec_var = logger.open_record(::boost::log::keywords::severity = boost_trivial_severity_level(LogLevel));
+      while (!!rec_var) {
+         auto pump = ::boost::log::aux::make_record_pump(logger, rec_var);
+         if constexpr (std::is_same_v<typename logger_type::char_type, char>) {
+            //auto& to = *pump.stream().rdbuf()->storage();
+            //std::format_to(std::back_inserter(to), std::forward<std::format_string<Args...>>(fmt), std::forward<Args>(args)...);
+            auto to = std::ostreambuf_iterator<char>{pump.stream().rdbuf()};
+            std::format_to(std::move(to), std::forward<std::format_string<Args...>>(fmt), std::forward<Args>(args)...);
+         } else
+            pump.stream() << std::format(std::forward<std::format_string<Args...>>(fmt), std::forward<Args>(args)...);
+      }
    }
 };
 
 template <typename Tag, typename LoggerType, log_level MaxLogLevel = log_level::trace>
 using boost_logger = ::utils::logging::adapter<boost_logger_impl<Tag, LoggerType>, MaxLogLevel>;
 
-template <typename Tag, typename LoggerType, typename Name, typename Value>
-[[nodiscard]] auto add_scoped_attribute(boost_logger<Tag, LoggerType>& logger,
+template <typename Tag, typename LoggerType, log_level MaxLogLevel, typename Name, typename Value>
+[[nodiscard]] auto add_scoped_attribute(boost_logger<Tag, LoggerType, MaxLogLevel>& logger,
                                                                   /*::boost::log::attribute_name const*/ Name&& name, Value&& attr) {
    return ::boost::log::add_scoped_logger_attribute(
        logger.get(),
